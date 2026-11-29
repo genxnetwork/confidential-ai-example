@@ -19,7 +19,7 @@ try { $engine = & docker info --format '{{.OSType}}' 2>$null }
 catch { throw 'Docker is unavailable. Start Docker and check access to its daemon.' }
 if ($LASTEXITCODE -ne 0) { throw 'Docker is unavailable. Start Docker and check access to its daemon.' }
 if ($engine -ne 'linux') { throw 'Switch Docker to Linux containers, then run .\run.cmd again.' }
-$image = if ($env:GENXT_DEMO_IMAGE) { $env:GENXT_DEMO_IMAGE } else { 'ghcr.io/genxnetwork/confidential-ai-example:latest' }
+$image = if ($env:GENXT_DEMO_IMAGE) { $env:GENXT_DEMO_IMAGE } else { 'ghcr.io/genxnetwork/trustworthy-ai-example:latest' }
 $present = $false
 try {
     & docker image inspect $image *> $null

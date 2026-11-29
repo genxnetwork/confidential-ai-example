@@ -113,6 +113,18 @@ class LauncherTests(unittest.TestCase):
                     self.assertIn("type=volume,source=demo-test-state,target=/state", args)
                     self.assertEqual(args[args.index("--platform") + 1], "linux/amd64")
 
+    def test_default_image_uses_renamed_repository_and_preserves_saved_state(self):
+        for name, launcher in self.launchers():
+            with self.subTest(launcher=name), self.docker(launcher) as (invoke, calls, _):
+                result = invoke(GENXT_DEMO_IMAGE="", GENXT_DEMO_STATE_VOLUME="")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                image = "ghcr.io/genxnetwork/trustworthy-ai-example:latest"
+                pull = next(c for c in calls() if c[0] == "pull")
+                self.assertEqual(pull[-1], image)
+                run = next(c for c in calls() if c[0] == "run")
+                self.assertEqual(run[-1], image)
+                self.assertIn("type=volume,source=confidential-ai-example-state,target=/state", run)
+
     def test_update_pulls_image_and_shows_info_without_sign_in(self):
         for name, launcher in self.launchers():
             with self.subTest(launcher=name), self.docker(launcher) as (invoke, calls, _):

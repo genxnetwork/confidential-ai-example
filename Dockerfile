@@ -28,4 +28,4 @@ RUN python3 -m unittest discover -s tests -v \
 
 FROM runtime AS final
 # Make the final image depend on tests of this exact runtime and installed wheel.
-COPY --from=tests /tmp/application-tests-passed /usr/local/share/confidential-ai-example/tests-passed
+COPY --from=tests /tmp/application-tests-passed /usr/local/share/trustworthy-ai-example/tests-passed
