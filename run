@@ -22,7 +22,7 @@ if [ "$engine" != linux ]; then
     printf '%s\n' 'Switch Docker to Linux containers, then run ./run again.' >&2
     exit 1
 fi
-image=${GENXT_DEMO_IMAGE:-ghcr.io/genxnetwork/confidential-ai-example:latest}
+image=${GENXT_DEMO_IMAGE:-ghcr.io/genxnetwork/trustworthy-ai-example:latest}
 if [ "${1-}" = --update ] || ! docker image inspect "$image" >/dev/null 2>&1; then
     docker pull --platform linux/amd64 "$image"
 fi

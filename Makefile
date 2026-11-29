@@ -1,5 +1,5 @@
 DOCKER ?= docker
-IMAGE ?= confidential-ai-example:local
+IMAGE ?= trustworthy-ai-example:local
 GENXT_DEMO_CLIENT_WHEEL ?=
 VENV ?= .venv
 .PHONY: build test
