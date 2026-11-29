@@ -1,4 +1,4 @@
-# Trustworthy AI – Verifiable and Confidential
+# Trustworthy AI Example
 
 ## Prototype Demo
 
@@ -26,15 +26,15 @@ port 8765 must be available for browser sign-in.
 Linux / macOS:
 
 ```sh
-docker build --platform linux/amd64 -t confidential-ai-example:local .
-GENXT_DEMO_IMAGE=confidential-ai-example:local ./run
+docker build --platform linux/amd64 -t trustworthy-ai-example:local .
+GENXT_DEMO_IMAGE=trustworthy-ai-example:local ./run
 ```
 
 Windows PowerShell:
 
 ```powershell
-docker build --platform linux/amd64 -t confidential-ai-example:local .
-$env:GENXT_DEMO_IMAGE = "confidential-ai-example:local"
+docker build --platform linux/amd64 -t trustworthy-ai-example:local .
+$env:GENXT_DEMO_IMAGE = "trustworthy-ai-example:local"
 .\run.cmd
 ```
 
@@ -45,7 +45,7 @@ Rebuild that image after updating the source.
 The launcher uses the selected local image if present, otherwise pulls it.
 `GENXT_DEMO_IMAGE` can also select an accessible published tag. Without that
 setting, the launcher requests
-`ghcr.io/genxnetwork/confidential-ai-example:latest`; that tag is the publication
+`ghcr.io/genxnetwork/trustworthy-ai-example:latest`; that tag is the publication
 target for the default branch. Registry pulls require that the selected tag
 exists and is accessible.
 
@@ -99,7 +99,7 @@ clears the query from browser history and sends no referrer.
 
 | Setting | Purpose | Default |
 | --- | --- | --- |
-| `GENXT_DEMO_IMAGE` | Select a local image or published tag. | `ghcr.io/genxnetwork/confidential-ai-example:latest` |
+| `GENXT_DEMO_IMAGE` | Select a local image or published tag. | `ghcr.io/genxnetwork/trustworthy-ai-example:latest` |
 | `GENXT_DEMO_STATE_VOLUME` | Select a separate Docker state volume. | `confidential-ai-example-state` |
 | `GENXT_DEMO_POLICY_DIR` | Mount an application policy directory read-only. | Genoa stage policies packaged in the image. |
 | `GENXT_DEMO_BROWSER` | Choose `auto` or `manual` browser opening. | `auto` |
@@ -114,8 +114,8 @@ Use an explicit image selection consistently, including for `--info`.
 For example, with a local image:
 
 ```sh
-GENXT_DEMO_IMAGE=confidential-ai-example:local ./run --info
-GENXT_DEMO_IMAGE=confidential-ai-example:local ./run
+GENXT_DEMO_IMAGE=trustworthy-ai-example:local ./run --info
+GENXT_DEMO_IMAGE=trustworthy-ai-example:local ./run
 ```
 
 ## Build and verify
@@ -123,7 +123,7 @@ GENXT_DEMO_IMAGE=confidential-ai-example:local ./run
 From the repository root, build the client image:
 
 ```sh
-docker build --platform linux/amd64 -t confidential-ai-example:local .
+docker build --platform linux/amd64 -t trustworthy-ai-example:local .
 ```
 
 The final image depends on the Docker test stage passing against its exact
@@ -151,13 +151,13 @@ preflight helpers; the [tests guide](tests/README.md) explains test scope.
 Check packaged identity recovery with synthetic provider responses:
 
 ```sh
-python3 scripts/msal_image_checks.py --image confidential-ai-example:local
+python3 scripts/msal_image_checks.py --image trustworthy-ai-example:local
 ```
 
 For live browser and chat checks, use a dedicated state volume:
 
 ```sh
-GENXT_DEMO_IMAGE=confidential-ai-example:local GENXT_DEMO_STATE_VOLUME=confidential-ai-example-review ./run
+GENXT_DEMO_IMAGE=trustworthy-ai-example:local GENXT_DEMO_STATE_VOLUME=trustworthy-ai-example-review ./run
 ```
 
 Exercise match, mismatch, restart recovery and logoff using the

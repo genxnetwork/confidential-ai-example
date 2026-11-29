@@ -54,10 +54,10 @@ jobs:
           target: final
           load: true
           push: false
-          tags: confidential-ai-example:ci
+          tags: trustworthy-ai-example:ci
           labels: ${{ steps.meta.outputs.labels }}
       - name: Check packaged identity across container restarts
-        run: python3 scripts/msal_image_checks.py --image confidential-ai-example:ci
+        run: python3 scripts/msal_image_checks.py --image trustworthy-ai-example:ci
       - name: Check publication ref
         id: release
         env:
@@ -95,10 +95,10 @@ jobs:
             fi
           done <<< "$IMAGE_TAGS"
           [ -n "$image_tag" ] || { echo "Missing full-commit image tag" >&2; exit 1; }
-          image_id=$(docker image inspect --format '{{.Id}}' confidential-ai-example:ci)
+          image_id=$(docker image inspect --format '{{.Id}}' trustworthy-ai-example:ci)
           while IFS= read -r tag; do
             [ -n "$tag" ] || continue
-            docker tag confidential-ai-example:ci "$tag"
+            docker tag trustworthy-ai-example:ci "$tag"
             docker push "$tag"
           done <<< "$IMAGE_TAGS"
           printf 'image_tag=%s\nimage_id=%s\n' "$image_tag" "$image_id" >> "$GITHUB_OUTPUT"

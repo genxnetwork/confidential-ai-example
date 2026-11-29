@@ -14,7 +14,7 @@ from pathlib import Path
 def fetch(url):
     """Fetch public build data without exposing remote error text in diagnostics."""
     request = urllib.request.Request(url, headers={
-        "User-Agent": "confidential-ai-example/0.2.0",
+        "User-Agent": "trustworthy-ai-example/0.2.0",
     })
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
