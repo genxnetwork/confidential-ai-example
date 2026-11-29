@@ -131,13 +131,20 @@ runtime and installed Confido wheel. `--target tests` builds through that stage
 without producing the final image. Rebuild a local image to incorporate source
 changes; ordinary launches reuse the selected image.
 
-Image builds select the latest successful `Python SDK wheel` push build from
+The wheel-install step selects the latest successful `Python SDK wheel` push build from
 upstream [GENXT Confido's `main`](https://github.com/genxnetwork/confido/tree/main),
-check the downloaded archive SHA-256 against GitHub metadata,
-and validate the wheel against [`confido-client-wheel.json`](confido-client-wheel.json).
-Missing, expired or incompatible artifacts stop the build. Startup checks the
+checks the downloaded archive SHA-256 against GitHub metadata,
+and validates the wheel against [`confido-client-wheel.json`](confido-client-wheel.json).
+Missing, expired or incompatible artifacts stop installation. Startup checks the
 installed client APIs, Python 3.15 and verifier pipeline 2 without installing
 dependencies. `--info` also shows installation provenance when available.
+
+Docker can reuse the installed wheel from its layer cache. To refresh the
+upstream wheel, rebuild without the cache:
+
+```sh
+docker build --no-cache --platform linux/amd64 -t trustworthy-ai-example:local .
+```
 
 To build with an explicit compatible Linux wheel:
 
