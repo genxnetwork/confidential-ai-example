@@ -1,6 +1,6 @@
 # Trustworthy AI Example
 
-## Prototype Demo
+## Attestable, Verifiable, and Confidential – Prototype Demo
 
 A console demo that verifies attestation evidence and authenticates the HTTPS
 peer before sending a chat request. The application selects a local policy,
