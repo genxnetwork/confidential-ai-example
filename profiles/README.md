@@ -8,8 +8,8 @@ This directory contains **application-selected** policies. Confido verifies
 evidence against policy bytes supplied by its caller; it does not select an
 origin, issuer, platform enrollment, or reference from network responses.
 This repository defines its [application policy and decision schemas](../schemas/README.md).
-Confido's verifier JSON contracts are in `../confido/schemas/` when the two
-repositories are checked out side by side.
+Confido's verifier JSON contracts are in the
+[upstream schema catalog](https://github.com/genxnetwork/confido/tree/main/schemas).
 
 | Files | Purpose |
 | --- | --- |

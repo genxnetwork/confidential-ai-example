@@ -4,7 +4,7 @@
 
 A console demo that verifies attestation evidence and authenticates the HTTPS
 peer before sending a chat request. The application selects a local policy,
-uses [Confido](https://github.com/jandigitrust/confido) for evidence and peer
+uses [Confido](https://github.com/genxnetwork/confido/tree/main) for evidence and peer
 checks, and makes its own admission decision.
 
 The supplied Genoa stage policies cover the VM's enrolled boot aggregate and
@@ -12,7 +12,7 @@ kernel modules. They do not attest application code, the model, GPU state or
 inference output. Inference runs outside the appraised VM. TLS session binding
 and relay resistance are unsupported. See the
 [attestation flow](docs/attestation-flow.md) and Confido's
-[security model](https://github.com/jandigitrust/confido/blob/main/docs/security-model.md)
+[security model](https://github.com/genxnetwork/confido/blob/main/docs/security-model.md)
 for the trust boundaries. This is a development and staging example using an
 alpha SDK; production use is unsupported.
 
@@ -131,12 +131,20 @@ runtime and installed Confido wheel. `--target tests` builds through that stage
 without producing the final image. Rebuild a local image to incorporate source
 changes; ordinary launches reuse the selected image.
 
-Image builds select the latest successful main-branch `Client wheel` push build
-from Confido, check the downloaded archive SHA-256 against GitHub metadata,
-and validate the wheel against [`confido-client-wheel.json`](confido-client-wheel.json).
-Missing, expired or incompatible artifacts stop the build. Startup checks the
+The wheel-install step selects the latest successful `Python SDK wheel` push build from
+upstream [GENXT Confido's `main`](https://github.com/genxnetwork/confido/tree/main),
+checks the downloaded archive SHA-256 against GitHub metadata,
+and validates the wheel against [`confido-client-wheel.json`](confido-client-wheel.json).
+Missing, expired or incompatible artifacts stop installation. Startup checks the
 installed client APIs, Python 3.15 and verifier pipeline 2 without installing
 dependencies. `--info` also shows installation provenance when available.
+
+Docker can reuse the installed wheel from its layer cache. To refresh the
+upstream wheel, rebuild without the cache:
+
+```sh
+docker build --no-cache --platform linux/amd64 -t trustworthy-ai-example:local .
+```
 
 To build with an explicit compatible Linux wheel:
 
