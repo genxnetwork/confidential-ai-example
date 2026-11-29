@@ -59,8 +59,17 @@ exists and is accessible.
 4. In chat, enter `clear` to reset the conversation, or `exit` / `quit` to return
    to endpoint selection. Select `0` at endpoint selection to exit.
 
-The client uses a preconfigured OpenAI-compatible chat service. Replies are
-buffered and capped at 256 generated tokens with a concise-answer prompt.
+The client uses a preconfigured OpenAI-compatible chat service. As of
+2026-11-26, Flint's `llama-default` compatibility alias routes to Azure AI
+Foundry deployment `deepseek-v41-flash-1017`, serving
+[DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
+version `2026-10-17` on `GlobalStandard` (Preview,
+[scheduled retirement 2027-03-06](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirement-schedule)).
+Its model card lists the code and weights under MIT. The alias is
+a client-facing name; the underlying model is DeepSeek. This backend change
+does not expand the VM attestation coverage described above.
+Replies are buffered and capped at 256 generated tokens with a concise-answer
+prompt.
 The client allows 30 seconds per request and does not automatically retry failures.
 Long prompts or slow generation can time out. Malformed UTF-8 input is rejected
 before sending or adding it to conversation history.
