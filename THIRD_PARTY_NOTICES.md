@@ -3,9 +3,11 @@
 The root LICENSE applies to this example's project-authored material. Dependencies
 retain their own terms; the project's Apache-2.0 licence does not replace them.
 
-This example installs the pinned `confido-client` wheel from
-[GENXT Confido's `main`](https://github.com/genxnetwork/confido/tree/main). Its native
-dependencies and notices belong to that wheel's distribution. The example does
+This example installs the pinned `confido-client==0.2.1a1` wheel from
+[GENXT Confido's `v0.2.1a1` prerelease](https://github.com/genxnetwork/confido/releases/tag/v0.2.1a1),
+built from source commit
+[`8132d90b5720a5bee140552d835586aa923a40c6`](https://github.com/genxnetwork/confido/commit/8132d90b5720a5bee140552d835586aa923a40c6).
+Its native dependencies and notices belong to that wheel's distribution. The example does
 not build or distribute its own Rust transport. The Python dependency set is
 pinned in `requirements.lock`; installed distributions retain their own licence
 metadata. Review the final wheel and container inventories before public
