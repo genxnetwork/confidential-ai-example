@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from demo.runtime import INSTALL_RECORD, ROOT
-from scripts.download_client_wheel import download_latest
+from scripts.download_client_wheel import download_pinned
 
 
 def inspect_wheel(wheel, pin):
@@ -93,7 +93,7 @@ def install(local_wheel=None):
         stage = Path(directory)
         source = None
         if local_wheel is None:
-            wheel, source = download_latest(pin, stage)
+            wheel, source = download_pinned(pin, stage)
         else:
             wheel = Path(local_wheel).resolve()
         inspect_wheel(wheel, pin)

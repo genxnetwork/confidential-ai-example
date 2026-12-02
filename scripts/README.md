@@ -5,7 +5,7 @@ These Python helpers run inside image builds or developer environments.
 
 | Script | Purpose |
 | --- | --- |
-| [`download_client_wheel.py`](download_client_wheel.py) | Select the latest successful upstream Confido client build and verify its archive SHA-256. |
+| [`download_client_wheel.py`](download_client_wheel.py) | Download the pinned Confido release wheel and verify its committed SHA-256. |
 | [`install_client_wheel.py`](install_client_wheel.py) | Validate/install that wheel or a selected candidate; record provenance after success. |
 | [`preflight.py`](preflight.py) | Check client compatibility and optionally an external attestation endpoint. |
 | [`live_acceptance.py`](live_acceptance.py) | Opt-in admission check against an isolated synthetic downstream. |

@@ -60,7 +60,7 @@ def main():
             print("Installed wheel:", record["wheel"], "SHA-256", record["wheel_sha256"])
             if "github" in record:
                 source = record["github"]
-                print("GitHub:", source["repository"], "run", source["run_id"],
+                print("GitHub:", source["repository"], "release", source["release_tag"],
                       "commit", source["source_commit"])
         else:
             print("Installation record describes a different client build.")

@@ -1,11 +1,9 @@
-"""Check successful build selection and downloaded artifact integrity."""
+"""Check pinned release selection and reject changed bytes before installation."""
 
 import hashlib
-import io
 import json
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,52 +15,59 @@ class DownloadClientWheelTests(unittest.TestCase):
         self.pin = json.loads(
             (Path(__file__).resolve().parents[1] / "confido-client-wheel.json").read_text()
         )
-        self.name = "client-wheel-ubuntu-22.04-py3.15"
-        self.wheel = "confido_client-0.2.0-cp315-cp315-manylinux_2_34_x86_64.whl"
-        self.runs = {"workflow_runs": [{"id": 42, "head_sha": "a" * 40}]}
-        self.payload = self.bundle(self.wheel)
-        self.artifacts = {"artifacts": [{
-            "id": 7, "name": self.name, "expired": False,
-            "digest": "sha256:" + hashlib.sha256(self.payload).hexdigest(),
-        }]}
+        self.payload = b"wheel fixture"
+        self.asset = self.pin["github"]["assets"]["linux-x86_64-cp315"]
+        self.asset["sha256"] = hashlib.sha256(self.payload).hexdigest()
 
-    @staticmethod
-    def bundle(name):
-        buffer = io.BytesIO()
-        with zipfile.ZipFile(buffer, "w") as archive:
-            archive.writestr(name, b"wheel bytes")
-        return buffer.getvalue()
-
-    def run_download(self, directory, payload=None):
+    def test_pinned_release_url_and_provenance(self):
         with (
-            patch.object(download, "artifact_name", return_value=self.name),
-            patch.object(download, "fetch", side_effect=[
-                json.dumps(self.runs).encode(), json.dumps(self.artifacts).encode(),
-                self.payload if payload is None else payload,
-            ]) as fetch,
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(download.platform, "system", return_value="Linux"),
+            patch.object(download.platform, "machine", return_value="x86_64"),
+            patch.object(download.platform, "python_implementation", return_value="CPython"),
+            patch.object(download.sys, "version_info", major=3, minor=15),
+            patch.object(download, "fetch", return_value=self.payload) as fetch,
         ):
-            result = download.download_latest(self.pin, Path(directory))
-        return result, [call.args[0] for call in fetch.call_args_list]
+            wheel, source = download.download_pinned(self.pin, Path(directory))
+            self.assertEqual(wheel.read_bytes(), self.payload)
+        fetch.assert_called_once_with(
+            "https://github.com/genxnetwork/confido/releases/download/v0.2.1a1/"
+            + self.asset["name"]
+        )
+        self.assertEqual(source["release_tag"], "v0.2.1a1")
+        self.assertEqual(source["source_commit"], self.pin["github"]["source_commit"])
 
-    def test_latest_successful_main_push_and_provenance(self):
-        with tempfile.TemporaryDirectory() as directory:
-            (wheel, source), urls = self.run_download(directory)
-            self.assertEqual(wheel.read_bytes(), b"wheel bytes")
-        self.assertIn("/workflows/client-wheel.yml/runs?", urls[0])
-        self.assertTrue(urls[0].startswith("https://api.github.com/repos/genxnetwork/confido/actions/"))
-        self.assertIn("branch=main&status=success&event=push&per_page=1", urls[0])
-        self.assertIn("/runs/42/artifacts?", urls[1])
-        self.assertEqual(urls[2], "https://nightly.link/genxnetwork/confido/actions/artifacts/7.zip")
-        self.assertEqual(source["repository"], "genxnetwork/confido")
-        self.assertEqual(source["run_id"], 42)
-        self.assertEqual(source["source_commit"], "a" * 40)
-        self.assertEqual(source["archive_sha256"], hashlib.sha256(self.payload).hexdigest())
-
-    def test_corrupted_download_is_rejected_before_opening_archive(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaisesRegex(ValueError, "SHA-256 differs"):
-                self.run_download(directory, b"corrupted archive")
+    def test_changed_release_bytes_are_rejected_before_writing(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(download, "release_asset", return_value=self.asset),
+            patch.object(download, "fetch", return_value=b"changed wheel"),
+        ):
+            with self.assertRaisesRegex(ValueError, "SHA-256 differs from pin"):
+                download.download_pinned(self.pin, Path(directory))
             self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_missing_release_does_not_fall_back(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(download, "release_asset", return_value=self.asset),
+            patch.object(download, "fetch", side_effect=RuntimeError("unavailable")) as fetch,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "unavailable"):
+                download.download_pinned(self.pin, Path(directory))
+            fetch.assert_called_once()
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_unsupported_platform_does_not_download(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(download.platform, "system", return_value="Unsupported"),
+            patch.object(download, "fetch") as fetch,
+        ):
+            with self.assertRaisesRegex(ValueError, "No Confido client release wheel"):
+                download.download_pinned(self.pin, Path(directory))
+            fetch.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
