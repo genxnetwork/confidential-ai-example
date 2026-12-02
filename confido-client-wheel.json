@@ -3,10 +3,13 @@
   "version": "0.2.1a1",
   "github": {
     "repository": "genxnetwork/confido",
-    "workflow": "client-wheel.yml",
-    "branch": "main",
-    "artifacts": {
-      "linux-x86_64-cp315": "client-wheel-ubuntu-22.04-py3.15"
+    "release_tag": "v0.2.1a1",
+    "source_commit": "8132d90b5720a5bee140552d835586aa923a40c6",
+    "assets": {
+      "linux-x86_64-cp315": {
+        "name": "confido_client-0.2.1a1-cp315-cp315-manylinux_2_34_x86_64.whl",
+        "sha256": "1425bbdf6ac5e76fac78d58915f04719febf83fd087ce1b5a673ba880a7f3c77"
+      }
     }
   }
 }
